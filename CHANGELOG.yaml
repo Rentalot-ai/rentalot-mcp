@@ -1,6 +1,8 @@
 project: '@rentalot/mcp-server'
 versions:
-    unreleased:
+    unreleased: {}
+    0.4.0:
+        date: 2026-12-21
         fixed:
             - create_contact now shows its parameters to AI assistants; before, clients were shown an empty list.
             - 'send_draft no longer offers a replacement subject or body: the API ignored them and sent the stored draft. create_draft no longer offers a subject, which was dropped too; set it with update_draft.'
