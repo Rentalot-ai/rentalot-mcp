@@ -74,9 +74,9 @@ describe("search_conversations", () => {
   it("passes query params to API", async () => {
     vi.mocked(api.get).mockResolvedValue({ status: 200, data: { results: [], total: 0 } });
 
-    const result = await callTool("search_conversations", { query: "rent", page: 1, limit: 5 });
+    const result = await callTool("search_conversations", { query: "rent", limit: 5 });
     expect(result.isError).toBeFalsy();
-    expect(api.get).toHaveBeenCalledWith("/api/v1/conversations/search", { query: "rent", page: 1, limit: 5 });
+    expect(api.get).toHaveBeenCalledWith("/api/v1/conversations/search", { query: "rent", limit: 5 });
   });
 
   it("returns error on failure", async () => {

@@ -87,7 +87,10 @@ describe("create_showing", () => {
     };
     const result = await callTool("create_showing", args);
     expect(result.isError).toBeFalsy();
-    expect(api.post).toHaveBeenCalledWith("/api/v1/showings", args);
+    expect(api.post).toHaveBeenCalledWith("/api/v1/showings", args, {});
+
+    await callTool("create_showing", { ...args, idempotencyKey: "tour-1" });
+    expect(api.post).toHaveBeenLastCalledWith("/api/v1/showings", args, { "Idempotency-Key": "tour-1" });
   });
 
   it("returns error on failure", async () => {

@@ -106,9 +106,9 @@ export function registerSettingsTools(server: McpServer, api: ApiClient) {
         .describe("Custom follow-up message templates"),
       showingCalendarId: z
         .string()
-        .nullable()
+        .max(500)
         .optional()
-        .describe("Google Calendar ID for showing scheduling (null to unlink)"),
+        .describe("Google Calendar ID for showing scheduling"),
       showingBufferMinutes: z
         .union([z.literal(15), z.literal(30), z.literal(60)])
         .optional()

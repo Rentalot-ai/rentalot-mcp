@@ -38,11 +38,10 @@ export function registerConversationTools(server: McpServer, api: ApiClient) {
 
   server.tool(
     "search_conversations",
-    "Use to search conversations by keyword. Returns conversations matching the query across message content. Response includes full pagination object (page, limit, total, totalPages). Read-only.",
+    "Use to search conversations by keyword. Returns conversations matching the query across message content. Returns the best matches and a total; narrow the query to see others. Read-only.",
     {
       query: z.string().max(200).describe("Search query to match against conversation content"),
-      page: z.number().optional().describe("Page number for pagination"),
-      limit: z.number().optional().describe("Maximum number of results per page"),
+      limit: z.number().int().positive().max(50).optional().describe("Maximum number of results (up to 50)"),
     },
     async (args) => {
       const res = await api.get("/api/v1/conversations/search", args);

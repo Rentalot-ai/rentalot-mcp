@@ -189,40 +189,13 @@ describe("Tool behavior — domain-specific", () => {
     );
   });
 
-  it("create_draft passes subject to API", async () => {
-    vi.mocked(api.post).mockResolvedValue({ status: 201, data: { id: "draft-1" } });
-
-    await callTool("create_draft", {
-      contactId: "550e8400-e29b-41d4-a716-446655440000",
-      channel: "email",
-      body: "Hello",
-      subject: "Meeting tomorrow",
-    });
-
-    expect(api.post).toHaveBeenCalledWith("/api/v1/drafts", {
-      contactId: "550e8400-e29b-41d4-a716-446655440000",
-      channel: "email",
-      body: "Hello",
-      subject: "Meeting tomorrow",
-    });
+  it("send_draft offers no text override, which the API would ignore", async () => {
+    const { tools } = await client.listTools();
+    const properties = tools.find((tool) => tool.name === "send_draft")?.inputSchema.properties;
+    expect(Object.keys(properties ?? {})).toEqual(["draftId"]);
   });
 
-  it("send_draft passes subject/body overrides to API", async () => {
-    vi.mocked(api.post).mockResolvedValue({ status: 200, data: { id: "draft-1", status: "sent" } });
-
-    await callTool("send_draft", {
-      draftId: "550e8400-e29b-41d4-a716-446655440000",
-      subject: "New subject",
-      body: "New body",
-    });
-
-    expect(api.post).toHaveBeenCalledWith(
-      "/api/v1/drafts/550e8400-e29b-41d4-a716-446655440000/send",
-      { subject: "New subject", body: "New body" },
-    );
-  });
-
-  it("send_draft without overrides sends no body", async () => {
+  it("send_draft sends no body", async () => {
     vi.mocked(api.post).mockResolvedValue({ status: 200, data: { id: "draft-1", status: "sent" } });
 
     await callTool("send_draft", {
@@ -231,7 +204,6 @@ describe("Tool behavior — domain-specific", () => {
 
     expect(api.post).toHaveBeenCalledWith(
       "/api/v1/drafts/550e8400-e29b-41d4-a716-446655440000/send",
-      undefined,
     );
   });
 

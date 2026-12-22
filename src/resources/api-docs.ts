@@ -80,7 +80,7 @@ Rate-limit headers include \`X-RateLimit-Limit\`, \`X-RateLimit-Remaining\`, \`X
 The MCP client preserves these headers and includes the retry duration in the tool error text when present. Do not retry by rotating keys or changing clients when a lifetime trial budget is exhausted.
 
 ## Pagination
-All list endpoints accept \`page\` (1-indexed) and \`limit\` (max 100) query parameters. Trial requests are capped at a page size of 20.
+All list endpoints accept \`page\` (1-indexed) and \`limit\` (up to 200, lowered to your plan's page size) query parameters. Trial requests are capped at a page size of 20.
 Responses include \`pagination: { page, limit, total, totalPages }\`.
 
 ## Idempotency

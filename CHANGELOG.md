@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- create_contact now shows its parameters to AI assistants; before, clients were shown an empty list.
+- send_draft no longer offers a replacement subject or body: the API ignored them and sent the stored draft. create_draft no longer offers a subject, which was dropped too; set it with update_draft.
+
+### Changed
+
+- Webhook tools support contact.created, contact.deleted, event.created, event.cancelled, event.deleted and showing.deleted; list limits go up to 200 on plans that allow it.
+- send_draft tells assistants never to retry when a message may already have been delivered.
+
+### Added
+
+- create_showing accepts an idempotencyKey, so a repeated request books once.
+
 ## [0.3.0] - 2026-09-30
 
 ### Fixed

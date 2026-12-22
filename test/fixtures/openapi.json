@@ -3,7 +3,7 @@
   "info": {
     "title": "Rentalot API",
     "version": "1.0.0",
-    "description": "REST API for Rentalot -- an AI-powered rental agent platform that manages inquiry response, showing scheduling, messaging, and follow-ups across Gmail (with additional channels in private beta).\n\n## Authentication\nAll endpoints require a Bearer token (API key) in the `Authorization` header. Generate API keys in the Rentalot dashboard under Settings > API Keys. Keys are prefixed with `ra_`.\n\n```\nAuthorization: Bearer ra_your_api_key_here\n```\n\n## Rate Limits\nEvery response includes rate limit headers:\n- `X-RateLimit-Limit` -- max requests per minute for your tier\n- `X-RateLimit-Remaining` -- requests remaining in the current window\n- `X-RateLimit-Reset` -- Unix timestamp when the window resets\n- `X-RateLimit-Resource` -- which resource the request counted against\n\nWhen rate limited (HTTP 429), a `Retry-After` header indicates seconds to wait.\nFor the Free Trial preview, daily total and resource-write exhaustion can be retried after the next UTC midnight. Lifetime exhaustion requires an upgrade and is not reset by key rotation. A usage-store failure fails closed with a five-second retry interval.\n\n### Per-Tier Limits\n| Tier | Global RPM | Daily Requests | Write Access | Max Page Size | API Keys | Webhooks |\n|------|-----------|----------------|--------------|---------------|----------|----------|\n| Free Trial | 20/account | 200/day, 700/trial | Core property/contact CRUD | 20 | 2 | 0 |\n| Starter ($29/mo) | 30 | 5,000 | Read-only | 50 | 2 | 0 |\n| Pro ($79/mo) | 120 | 50,000 | Full CRUD | 100 | 5 | 10 |\n| Scale ($199/mo) | 600 | 500,000 | Full + Priority | 200 | 20 | 50 |\n\nWrite operations on the full API surface are only available on Pro and Scale tiers. Starter tier has read-only API access. The released Free Trial API is available in production while the server-side trial access gate is enabled and the account has a future trial deadline. It is limited to account-owned, private, image-free property/contact CRUD. Trial requests cannot use property image endpoints, image URL imports, bulk operations, messages, workflows, showings, webhooks, provider integrations, or AI/outbound actions.\nSignup requires email verification. Production signup and general auth rate limits do not provide cross-account identity or Sybil prevention, and the current account schema/control plane has no account-suspension authority. Do not treat trial API access as a substitute for signup abuse controls.\n\n### Per-Resource Write Limits (Pro / Scale)\n| Resource | WPM | Daily Writes | Monthly Writes |\n|----------|-----|-------------|----------------|\n| Properties | 20 / 60 | 200 / 1,000 | 5,000 / 25,000 |\n| Contacts | 15 / 40 | 150 / 500 | 3,000 / 10,000 |\n| Showings | 10 / 30 | 100 / 300 | 2,000 / 5,000 |\n| Messages | 5 / 15 | 50 / 200 | 500 / 3,000 |\n| Drafts | 10 / 30 | 50 / 200 | 1,000 / 5,000 |\n| Follow-ups | 5 / 15 | 30 / 100 | 500 / 2,000 |\n| Workflows | 5 / 15 | 30 / 100 | 500 / 2,000 |\n| Webhooks | 5 / 10 | 20 / 50 | 200 / 500 |\n\n## Pagination\nAll list endpoints support pagination with `page` (1-indexed) and `limit` (max 100) query parameters. The Free Trial page-size cap is 20. Responses include a `pagination` object with `page`, `limit`, `total`, and `totalPages`.\n\n## Errors\nErrors follow a consistent format with a machine-readable `code` and human-readable `message`. Validation errors (422) include a `details` array with per-field messages.\n\n## Idempotency\nPOST endpoints that declare idempotency support accept the `Idempotency-Key` header as a completion cache. Use a unique UUID for each request. Repeated requests with the same key return the original completed response, but the cache does not serialize concurrent first attempts. Quota accounting is charge-on-attempt.\n\n## Webhooks\nSubscribe to real-time events (inquiry.created, message.received, showing.booked, etc.) via webhook subscriptions. Payloads are signed with HMAC-SHA256 -- verify using the `X-Webhook-Signature` header and your webhook secret."
+    "description": "REST API for Rentalot -- an AI-powered rental agent platform that manages inquiry response, showing scheduling, messaging, and follow-ups across Gmail (with additional channels in private beta).\n\n## Authentication\nAll endpoints require a Bearer token (API key) in the `Authorization` header. Generate API keys in the Rentalot dashboard under Settings > API Keys. Keys are prefixed with `ra_`.\n\n```\nAuthorization: Bearer ra_your_api_key_here\n```\n\n## Rate Limits\nEvery response includes rate limit headers:\n- `X-RateLimit-Limit` -- max requests per minute for your tier\n- `X-RateLimit-Remaining` -- requests remaining in the current window\n- `X-RateLimit-Reset` -- Unix timestamp when the window resets\n- `X-RateLimit-Resource` -- which resource the request counted against\n\nWhen rate limited (HTTP 429), a `Retry-After` header indicates seconds to wait.\nFor the Free Trial preview, daily total and resource-write exhaustion can be retried after the next UTC midnight. Lifetime exhaustion requires an upgrade and is not reset by key rotation. A usage-store failure fails closed with a five-second retry interval.\n\n### Per-Tier Limits\n| Tier | Global RPM | Daily Requests | Write Access | Max Page Size | API Keys | Webhooks |\n|------|-----------|----------------|--------------|---------------|----------|----------|\n| Free Trial | 20/account | 200/day, 700/trial | Core property/contact CRUD | 20 | 2 | 0 |\n| Starter ($29/mo) | 30 | 5,000 | Read-only | 50 | 2 | 0 |\n| Pro ($79/mo) | 120 | 50,000 | Full CRUD | 100 | 5 | 5 |\n| Scale ($199/mo) | 600 | 500,000 | Full + Priority | 200 | 20 | 25 |\n\nWrite operations on the full API surface are only available on Pro and Scale tiers. Starter tier has read-only API access. The released Free Trial API is available in production while the server-side trial access gate is enabled and the account has a future trial deadline. It is limited to account-owned, private, image-free property/contact CRUD. Trial requests cannot use property image endpoints, image URL imports, bulk operations, messages, workflows, showings, webhooks, provider integrations, or AI/outbound actions.\nSignup requires email verification. Production signup and general auth rate limits do not provide cross-account identity or Sybil prevention, and the current account schema/control plane has no account-suspension authority. Do not treat trial API access as a substitute for signup abuse controls.\n\n### Per-Resource Write Limits (Pro / Scale)\n| Resource | WPM | Daily Writes | Monthly Writes |\n|----------|-----|-------------|----------------|\n| Properties | 20 / 60 | 200 / 1,000 | 5,000 / 25,000 |\n| Contacts | 15 / 40 | 150 / 500 | 3,000 / 10,000 |\n| Showings | 10 / 30 | 100 / 300 | 2,000 / 5,000 |\n| Messages | 5 / 15 | 50 / 200 | 500 / 3,000 |\n| Drafts | 10 / 30 | 50 / 200 | 1,000 / 5,000 |\n| Follow-ups | 5 / 15 | 30 / 100 | 500 / 2,000 |\n| Workflows | 5 / 15 | 30 / 100 | 500 / 2,000 |\n| Webhooks | 5 / 10 | 20 / 50 | 200 / 500 |\n\n## Pagination\nAll list endpoints support pagination with `page` (1-indexed) and `limit` (max 100) query parameters. The Free Trial page-size cap is 20. Responses include a `pagination` object with `page`, `limit`, `total`, and `totalPages`.\n\n## Errors\nErrors follow a consistent format with a machine-readable `code` and human-readable `message`. Validation errors (422) include a `details` array with per-field messages.\n\n## Idempotency\nPOST endpoints that list the `Idempotency-Key` header parameter support it. Use a unique UUID for each action. Keys are atomically claimed before execution, so concurrent first attempts cannot both execute. Completed responses replay for 24 hours. Known pre-action validation, ownership, and plan-limit failures release the pending key so the request can be retried. Ambiguous provider-send or queue-acceptance error responses are stored and replayed to avoid duplicate actions. Pending or unknown thrown outcomes return 409 with Retry-After: 1; retry the same key, and reconcile unknown outcomes before authorizing another action. A different body (including nested fields) or URL returns 422; JSON key order does not matter. Quota accounting is charge-on-attempt.\n\n## Webhooks\nSubscribe to real-time events via webhook subscriptions: inquiry.created, message.received, message.sent, showing.booked, showing.cancelled, contact.created, contact.updated, contact.deleted, property.updated, workflow.completed, workflow.created, workflow.updated, workflow.deleted, bulk_import.completed, event.created, event.cancelled, event.deleted, showing.deleted.\nPayloads are signed with HMAC-SHA256 -- verify using the `X-Webhook-Signature` header and your webhook secret."
   },
   "servers": [
     {
@@ -257,6 +257,25 @@
           "updatedAt": {
             "type": "string",
             "description": "ISO 8601 last-updated timestamp"
+          },
+          "isPublic": {
+            "type": "boolean",
+            "description": "Whether the listing is live on the public directory. Stays false while a publish request is pending review."
+          },
+          "publishStatus": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "pending_review",
+              "changes_requested",
+              "rejected"
+            ],
+            "description": "Publishing-gate state. 'pending_review' = publish requested and awaiting operator review (isPublic is false until approved); 'changes_requested' = the reviewer sent it back with publishReviewNote (set isPublic: true again after fixing to resubmit); 'rejected' = review declined; null = no pending request."
+          },
+          "publishReviewNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "The reviewer's note when a publish request was sent back. Kept through resubmission and cleared once the listing is approved."
           }
         },
         "required": [
@@ -279,7 +298,10 @@
           "description",
           "ownerId",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "isPublic",
+          "publishStatus",
+          "publishReviewNote"
         ]
       },
       "ErrorResponse": {
@@ -413,7 +435,8 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 5000
+            "maxLength": 5000,
+            "description": "Listing description without phone numbers, email addresses, or website links. Prospects use the listing contact form."
           },
           "ownerId": {
             "type": "string",
@@ -609,7 +632,8 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 5000
+            "maxLength": 5000,
+            "description": "Listing description without phone numbers, email addresses, or website links. Prospects use the listing contact form."
           },
           "ownerId": {
             "type": "string",
@@ -996,7 +1020,7 @@
               "completed",
               "cancelled"
             ],
-            "description": "Showing lifecycle status. 'pending' = awaiting confirmation, 'confirmed' = both parties confirmed."
+            "description": "Showing status. New showings are 'confirmed' as soon as they are booked. Set 'pending' yourself for one still to be agreed, 'completed' once it took place; 'cancelled' cancels it."
           },
           "notes": {
             "type": "string",
@@ -1337,7 +1361,16 @@
               "sent",
               "expired"
             ],
-            "description": "Draft lifecycle status. 'pending' = editable, 'sent' = delivered, 'expired' = auto-expired (drafts expire after 24 hours)."
+            "description": "Draft lifecycle status. 'pending' = editable, 'sent' = delivered unless deliveryState is set, 'expired' = auto-expired (drafts expire after 24 hours)."
+          },
+          "deliveryState": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "sending",
+              "unknown"
+            ],
+            "description": "Null once delivery is confirmed. 'sending' = the send is running, 'unknown' = the provider may or may not have delivered it. Do not send it again; the owner settles it in the dashboard under Approvals."
           },
           "expiresAt": {
             "type": "string",
@@ -1358,6 +1391,7 @@
           "content",
           "channel",
           "status",
+          "deliveryState",
           "expiresAt",
           "createdAt",
           "updatedAt"
@@ -1408,6 +1442,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 10000
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
           },
           "channel": {
             "type": "string",
@@ -1990,19 +2029,26 @@
                 "message.sent",
                 "showing.booked",
                 "showing.cancelled",
+                "contact.created",
                 "contact.updated",
+                "contact.deleted",
                 "property.updated",
                 "workflow.completed",
                 "workflow.created",
                 "workflow.updated",
-                "workflow.deleted"
+                "workflow.deleted",
+                "bulk_import.completed",
+                "event.created",
+                "event.cancelled",
+                "event.deleted",
+                "showing.deleted"
               ]
             },
-            "description": "Event types this webhook subscribes to. Available events: inquiry.created (new prospect inquiry), message.received (inbound message from contact), message.sent (outbound message to contact), showing.booked (new showing scheduled), showing.cancelled (showing cancelled), contact.updated (contact record changed), property.updated (property record changed), workflow.completed (workflow run finished), workflow.created (new template created), workflow.updated (template modified), workflow.deleted (template removed)."
+            "description": "Event types this webhook subscribes to. Available events: inquiry.created (a new prospect got in touch for the first time), message.received (a contact sent a message), message.sent (a message was sent to a contact), showing.booked (a showing was booked, or a booked showing was changed or rescheduled), showing.cancelled (a showing was cancelled), contact.created (a contact was added), contact.updated (a contact was added, changed or deleted), contact.deleted (a contact was deleted), property.updated (a property or its images were added or changed), workflow.completed (a workflow run finished), workflow.created (a workflow template was created), workflow.updated (a workflow template was changed), workflow.deleted (a workflow template was deleted), bulk_import.completed (a bulk property import finished), event.created (a calendar entry of any type, including a showing, was created), event.cancelled (a calendar entry of any type, including a showing, was cancelled), event.deleted (a calendar entry of any type, including a showing, was permanently deleted), showing.deleted (a showing was permanently deleted)."
           },
           "active": {
             "type": "boolean",
-            "description": "Whether the webhook is currently delivering events"
+            "description": "Whether events are sent to this webhook. Turned off automatically, with an email to the account owner, after 5 events in a row could not be delivered."
           },
           "description": {
             "type": "string",
@@ -2075,7 +2121,9 @@
                 "message.sent",
                 "showing.booked",
                 "showing.cancelled",
+                "contact.created",
                 "contact.updated",
+                "contact.deleted",
                 "property.updated",
                 "workflow.completed",
                 "workflow.created",
@@ -2089,7 +2137,7 @@
               ]
             },
             "minItems": 1,
-            "maxItems": 16
+            "maxItems": 18
           },
           "description": {
             "type": "string",
@@ -2118,7 +2166,9 @@
                 "message.sent",
                 "showing.booked",
                 "showing.cancelled",
+                "contact.created",
                 "contact.updated",
+                "contact.deleted",
                 "property.updated",
                 "workflow.completed",
                 "workflow.created",
@@ -2132,7 +2182,7 @@
               ]
             },
             "minItems": 1,
-            "maxItems": 16
+            "maxItems": 18
           },
           "active": {
             "type": "boolean"
@@ -2265,13 +2315,13 @@
           },
           "start": {
             "type": "string",
-            "description": "Slot start time (ISO 8601)",
-            "example": "2026-03-15T14:00:00.000Z"
+            "description": "Slot start time (ISO 8601 with offset)",
+            "example": "2026-03-15T14:00:00-07:00"
           },
           "end": {
             "type": "string",
-            "description": "Slot end time (ISO 8601)",
-            "example": "2026-03-15T15:00:00.000Z"
+            "description": "Slot end time (ISO 8601 with offset)",
+            "example": "2026-03-15T15:00:00-07:00"
           }
         },
         "required": [
@@ -2748,6 +2798,11 @@
             "type": "boolean",
             "description": "Whether the agent profile page is public"
           },
+          "businessName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Public business name shown on the profile page"
+          },
           "licenseNumber": {
             "type": "string",
             "nullable": true,
@@ -2851,6 +2906,7 @@
           "prescreeningEnabled",
           "publicChatEnabled",
           "profilePublic",
+          "businessName",
           "licenseNumber",
           "publicPhone",
           "followupEnabled",
@@ -3002,7 +3058,7 @@
       "post": {
         "operationId": "createProperty",
         "summary": "Create a property",
-        "description": "Use to add a new rental property listing to the authenticated tenant's portfolio. Provide at minimum the address, monthly rent, bedrooms, and bathrooms. The title is optional for backward compatibility: when omitted, Rentalot derives it from the address; when provided, the explicit title takes precedence. The property is created with status 'active' by default (configurable via the `status` field). Side effects: increments the applicable request and write counters. The bounded Free Trial API permits only private, image-free property creation and suppresses geocoding and outbound webhook/notification effects; paid plans retain their existing behavior. Requires Pro or Scale tier for the full paid API write surface. Rate limit: Pro 20 WPM / 200 daily / 5,000 monthly; Scale 60 WPM / 1,000 daily / 25,000 monthly.",
+        "description": "Use to add a new rental property listing to the authenticated tenant's portfolio. Provide at minimum the address, monthly rent, bedrooms, and bathrooms. The title is optional for backward compatibility: when omitted, Rentalot derives it from the address; when provided, the explicit title takes precedence. The property is created with status 'active' by default (configurable via the `status` field). Side effects: increments the applicable request and write counters. The bounded Free Trial API permits only private, image-free property creation and suppresses geocoding and outbound webhook/notification effects; paid plans retain their existing behavior. New properties are always created private (`isPublic: false`), even when `isPublic: true` is sent, because publishing requires at least one photo. The response then carries a `warnings` entry. Add a photo, then `PATCH` `isPublic: true` to publish; accounts that are not yet trusted are held for review (`publishStatus: \"pending_review\"`). Requires Pro or Scale tier for the full paid API write surface. Rate limit: Pro 20 WPM / 200 daily / 5,000 monthly; Scale 60 WPM / 1,000 daily / 25,000 monthly.",
         "tags": [
           "Properties"
         ],
@@ -3056,6 +3112,13 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/Property"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Present when the request was only partly honored, e.g. the listing was created private or the photo import could not start."
                     }
                   },
                   "required": [
@@ -3132,7 +3195,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       },
       "get": {
         "operationId": "listProperties",
@@ -3157,12 +3231,97 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
             "example": 20,
             "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1
+            },
+            "required": false,
+            "description": "Lowest monthly rent",
+            "name": "minRent",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1
+            },
+            "required": false,
+            "description": "Highest monthly rent",
+            "name": "maxRent",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "nullable": true,
+              "minimum": 0
+            },
+            "required": false,
+            "description": "Fewest bedrooms",
+            "name": "minBedrooms",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 0.5
+            },
+            "required": false,
+            "description": "Fewest bathrooms",
+            "name": "minBathrooms",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Available on or before this date (YYYY-MM-DD)",
+            "name": "availableBefore",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "description": "Only listings that allow pets",
+            "name": "petFriendly",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "description": "Only listings with parking",
+            "name": "hasParking",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "City name",
+            "name": "city",
             "in": "query"
           },
           {
@@ -3475,7 +3634,7 @@
       "patch": {
         "operationId": "updateProperty",
         "summary": "Update a property",
-        "description": "Use to partially update a property. Send only the fields you want to change -- all fields are optional, but at least one must be provided. Common use cases: update rent amount, change status to 'rented' or 'inactive', update availability date. Side effects: increments the applicable request and write counters, and may trigger 'property.updated' webhook on paid plans. During the Free Trial, updates are private-only, reject already-public or image-bearing properties, and suppress geocoding and outbound webhook/notification effects. Requires Pro or Scale tier for the full paid API write surface.",
+        "description": "Use to partially update a property. Send only the fields you want to change -- all fields are optional, but at least one must be provided. Common use cases: update rent amount, change status to 'rented' or 'inactive', update availability date. Side effects: increments the applicable request and write counters, and may trigger 'property.updated' webhook on paid plans. During the Free Trial, updates are private-only, reject already-public or image-bearing properties, and suppress geocoding and outbound webhook/notification effects. Setting `isPublic: true` goes through the publishing gate: the property needs at least one photo and a locatable address (otherwise 422). Trusted accounts (paid and active, or manually approved) go live immediately; other accounts are held for operator review, and the response then shows `isPublic: false` with `publishStatus: \"pending_review\"`. Requires Pro or Scale tier for the full paid API write surface.",
         "tags": [
           "Properties"
         ],
@@ -3732,12 +3891,29 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
             "example": 20,
             "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prospect",
+                "tenant",
+                "landlord",
+                "property_manager",
+                "vendor",
+                "other"
+              ]
+            },
+            "required": false,
+            "description": "Filter by contact role",
+            "name": "role",
             "in": "query"
           },
           {
@@ -4054,7 +4230,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/contacts/{id}": {
@@ -4448,7 +4635,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
@@ -4783,7 +4970,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
@@ -4954,7 +5141,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
@@ -5164,7 +5351,7 @@
       "post": {
         "operationId": "createShowing",
         "summary": "Create a showing",
-        "description": "Use to schedule a new property showing for a contact. Requires propertyId, contactId, title, startTime, and endTime at minimum. The showing is created with status 'pending' by default. Side effects: increments daily/monthly write counters, triggers 'showing.booked' webhook if subscribed. Does NOT sync to Google Calendar automatically via the API (calendar sync is for dashboard-created showings only). Requires Pro or Scale tier for API write access. Rate limit: Pro 10 WPM / 100 daily / 2,000 monthly; Scale 30 WPM / 300 daily / 5,000 monthly.",
+        "description": "Use to schedule a new property showing for a contact. Requires propertyId, contactId, title, startTime, and endTime at minimum. The property and contact must belong to your account and not be deleted, otherwise 404. The showing is created with status 'confirmed'. Side effects: increments daily/monthly write counters, triggers the 'event.created' and 'showing.booked' webhooks if subscribed. Also adds the showing to your connected calendars. Supports Idempotency-Key header to prevent duplicate creation. Requires Pro or Scale tier for API write access. Rate limit: Pro 10 WPM / 100 daily / 2,000 monthly; Scale 30 WPM / 300 daily / 5,000 monthly.",
         "tags": [
           "Showings"
         ],
@@ -5237,6 +5424,26 @@
               }
             }
           },
+          "404": {
+            "description": "Resource not found. Either the ID does not exist, or it belongs to a different tenant (resources are tenant-isolated).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with this Idempotency-Key has not finished yet. Retry the same key later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Request body validation failed. Check the `details` array for per-field errors.",
             "content": {
@@ -5294,7 +5501,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/showings/{id}": {
@@ -5431,7 +5649,7 @@
       "patch": {
         "operationId": "updateShowing",
         "summary": "Update a showing",
-        "description": "Use to reschedule or update a showing. Send only the fields you want to change. Common use cases: reschedule (update startTime/endTime), confirm (set status to 'confirmed'), add notes. Side effects: increments daily/monthly write counters. Requires Pro or Scale tier for API write access.",
+        "description": "Use to reschedule or update a showing. Send only the fields you want to change. Common use cases: reschedule (update startTime/endTime), confirm (set status to 'confirmed'), add notes. If you send only startTime or endTime, it is checked against the stored value: an end at or before the start returns 422. Setting status to 'cancelled' cancels the showing exactly like DELETE. Side effects: increments daily/monthly write counters, updates connected calendars, triggers the 'showing.booked' webhook when something changed, or 'event.cancelled' and 'showing.cancelled' when cancelling. Requires Pro or Scale tier for API write access.",
         "tags": [
           "Showings"
         ],
@@ -5581,7 +5799,7 @@
       "delete": {
         "operationId": "cancelShowing",
         "summary": "Cancel a showing",
-        "description": "Use to cancel a showing. This is a soft-cancel -- sets the showing status to 'cancelled' rather than deleting the record. The showing record remains accessible via GET for audit purposes. Side effects: increments daily/monthly write counters, triggers 'showing.cancelled' webhook if subscribed. Requires Pro or Scale tier for API write access.",
+        "description": "Use to cancel a showing. This is a soft-cancel -- sets the showing status to 'cancelled' rather than deleting the record. The showing record remains accessible via GET for audit purposes. Repeating the call is safe: it returns 204 and sends no webhook again. Also removes the showing from connected calendars. Side effects: increments daily/monthly write counters, triggers the 'event.cancelled' and 'showing.cancelled' webhooks if subscribed. Requires Pro or Scale tier for API write access.",
         "tags": [
           "Showings"
         ],
@@ -5688,7 +5906,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
@@ -6010,7 +6228,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/drafts": {
@@ -6037,12 +6266,28 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
             "example": 20,
             "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sms",
+                "whatsapp",
+                "email",
+                "gmail",
+                "telegram"
+              ]
+            },
+            "required": false,
+            "description": "Filter by messaging channel",
+            "name": "channel",
             "in": "query"
           },
           {
@@ -6346,7 +6591,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/drafts/{id}": {
@@ -6720,13 +6976,22 @@
       "post": {
         "operationId": "sendDraft",
         "summary": "Send a draft",
-        "description": "Use to finalize and send a pending draft message. On success, the draft status changes to 'sent' and the response includes deep links for each supported channel. Only drafts with status 'pending' can be sent. Side effects: sends the message to the contact, increments write counters, triggers 'message.sent' webhook. Requires Pro or Scale tier for API write access.",
+        "description": "Use to finalize and send a pending draft message. On success, the draft status changes to 'sent' and the response includes deep links for each supported channel. Only drafts with status 'pending' can be sent. If the draft books a showing that now overlaps another calendar event, nothing is sent and the draft stays pending (409); approve it in the dashboard to book anyway. If the delivery cannot be confirmed, the response is 409 `delivery-unknown`: the message may have arrived, so do not send it again. A draft whose recipient differs from the contact's current email or phone is refused (422). Side effects: sends the message to the contact, increments write counters, triggers 'message.sent' webhook. Requires Pro or Scale tier for API write access.",
         "tags": [
           "Drafts"
         ],
         "parameters": [
           {
             "$ref": "#/components/parameters/DraftId"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -6770,22 +7035,48 @@
                     "data": {
                       "type": "object",
                       "properties": {
-                        "draft": {
-                          "$ref": "#/components/schemas/Draft"
+                        "draftId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "sent"
+                          ]
+                        },
+                        "delivered": {
+                          "type": "boolean",
+                          "description": "False when no SMS, WhatsApp or Telegram channel is connected: use a deep link to deliver the message yourself"
                         },
                         "deepLinks": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "string"
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "channel": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "channel",
+                              "label",
+                              "url"
+                            ]
                           },
-                          "description": "Channel name -> deep link URL mapping for opening the sent message in native apps",
-                          "example": {
-                            "gmail": "https://mail.google.com/mail/u/0/#inbox/..."
-                          }
+                          "description": "Links that open the message in the contact's native apps"
                         }
                       },
                       "required": [
-                        "draft",
+                        "draftId",
+                        "status",
+                        "delivered",
                         "deepLinks"
                       ]
                     }
@@ -6809,6 +7100,16 @@
           },
           "404": {
             "description": "Resource not found. Either the ID does not exist, or it belongs to a different tenant (resources are tenant-isolated).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The draft's showing overlaps another event (type `showing-overlap`), its delivery could not be confirmed (`delivery-unknown`), its follow-up was closed (`conflict`), or a request with this Idempotency-Key has not finished yet.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6901,7 +7202,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
@@ -7212,7 +7513,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/followups/{id}": {
@@ -7456,12 +7768,40 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
             "example": 20,
             "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "description": "Only active or only inactive workflows",
+            "name": "isActive",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "deep_link",
+                "automatic",
+                "scheduled"
+              ]
+            },
+            "required": false,
+            "description": "Filter by trigger type",
+            "name": "triggerType",
             "in": "query"
           }
         ],
@@ -7741,7 +8081,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/workflows/{id}": {
@@ -8155,7 +8506,7 @@
       "get": {
         "operationId": "listWorkflowRuns",
         "summary": "List workflow runs",
-        "description": "Use to list workflow run instances with pagination and optional filters. Supports filtering by templateId, contactId, and status (pending, running, paused, completed, cancelled, failed). Each run tracks its progress through the workflow steps, messages sent, and completion status. Read-only, no side effects.",
+        "description": "Use to list workflow run instances with pagination and optional filters. Supports filtering by workflowId, contactId, and status (pending, running, paused, completed, cancelled, failed). Each run tracks its progress through the workflow steps, messages sent, and completion status. Read-only, no side effects.",
         "tags": [
           "Workflows"
         ],
@@ -8175,7 +8526,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
@@ -8190,7 +8541,7 @@
             },
             "required": false,
             "description": "Filter runs by workflow template UUID",
-            "name": "templateId",
+            "name": "workflowId",
             "in": "query"
           },
           {
@@ -8497,7 +8848,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/workflows/runs/{id}": {
@@ -8636,7 +8998,7 @@
       "get": {
         "operationId": "listWebhooks",
         "summary": "List webhooks",
-        "description": "Use to list active webhook subscriptions for the authenticated tenant. Each webhook subscribes to one or more event types and receives HTTP POST payloads at the configured HTTPS URL. Max subscriptions per tier: Pro 10, Scale 50. Read-only, no side effects.",
+        "description": "Use to list webhook subscriptions for the authenticated tenant. Each webhook subscribes to one or more event types and receives HTTP POST payloads at the configured HTTPS URL. Max active subscriptions per tier: Pro 5, Scale 25. Read-only, no side effects.",
         "tags": [
           "Webhooks"
         ],
@@ -8656,7 +9018,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
@@ -8811,7 +9173,7 @@
       "post": {
         "operationId": "createWebhook",
         "summary": "Create a webhook",
-        "description": "Use to create a new webhook subscription. The webhook URL must use HTTPS. Subscribe to one or more event types: inquiry.created, message.received, message.sent, showing.booked, showing.cancelled, contact.updated, property.updated, workflow.completed. The response includes a one-time `secret` field -- store it securely. Use it to verify webhook payload signatures via the `X-Webhook-Signature` HMAC-SHA256 header. Side effects: increments write counters. Requires Pro or Scale tier (webhooks not available on Starter/Free). Max subscriptions: Pro 10, Scale 50.",
+        "description": "Use to create a new webhook subscription. The webhook URL must use HTTPS. Subscribe to one or more event types: inquiry.created, message.received, message.sent, showing.booked, showing.cancelled, contact.created, contact.updated, contact.deleted, property.updated, workflow.completed, workflow.created, workflow.updated, workflow.deleted, bulk_import.completed, event.created, event.cancelled, event.deleted, showing.deleted. The response includes a one-time `secret` field -- store it securely. Use it to verify webhook payload signatures via the `X-Webhook-Signature` HMAC-SHA256 header. Side effects: increments write counters. Requires Pro or Scale tier (webhooks not available on Starter/Free). Max active subscriptions: Pro 5, Scale 25; past the limit returns 403.",
         "tags": [
           "Webhooks"
         ],
@@ -8941,7 +9303,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/webhooks/{id}": {
@@ -9315,7 +9688,7 @@
       "post": {
         "operationId": "testWebhook",
         "summary": "Test a webhook",
-        "description": "Use to send a test ping to the webhook URL to verify delivery is working. The test payload mirrors the real webhook format with a 'test' event type. Check the response `statusCode` to confirm your endpoint returned 2xx. Side effects: sends an HTTP request to the configured webhook URL, increments write counters. Requires Pro or Scale tier.",
+        "description": "Use to send a test ping to the webhook URL to verify delivery is working. The payload has the real webhook format with the event type `test.ping`. Check `delivered` in the response: true means your endpoint returned 2xx. A failed test does not count toward turning the webhook off. Side effects: sends an HTTP request to the configured webhook URL, increments write counters. Requires Pro or Scale tier.",
         "tags": [
           "Webhooks"
         ],
@@ -9326,7 +9699,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Test ping sent. Check `statusCode` for the response from your endpoint.",
+            "description": "Test ping attempted. `delivered` says whether your endpoint accepted it.",
             "headers": {
               "X-RateLimit-Limit": {
                 "description": "Maximum requests allowed per minute for your tier",
@@ -9365,19 +9738,21 @@
                     "data": {
                       "type": "object",
                       "properties": {
-                        "status": {
-                          "type": "string",
-                          "description": "'delivered' if your endpoint returned 2xx, 'failed' otherwise",
-                          "example": "delivered"
+                        "delivered": {
+                          "type": "boolean",
+                          "description": "True when your endpoint returned 2xx. False on any other status, a timeout, a blocked URL or an inactive webhook.",
+                          "example": true
                         },
-                        "statusCode": {
-                          "type": "number",
-                          "description": "HTTP status code returned by your endpoint",
-                          "example": 200
+                        "event": {
+                          "type": "string",
+                          "enum": [
+                            "test.ping"
+                          ]
                         }
                       },
                       "required": [
-                        "status"
+                        "delivered",
+                        "event"
                       ]
                     }
                   },
@@ -9510,22 +9885,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "description": "Webhook subscription ID"
-                        },
-                        "secret": {
-                          "type": "string",
-                          "description": "New HMAC-SHA256 signing secret (shown once)"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "secret"
-                      ]
+                      "$ref": "#/components/schemas/WebhookSubscriptionWithSecret"
                     }
                   },
                   "required": [
@@ -9770,7 +10130,7 @@
       "get": {
         "operationId": "checkShowingAvailability",
         "summary": "Check showing availability",
-        "description": "Use to check available 1-hour time slots (9am-5pm) for scheduling showings. Returns available slots minus existing calendar bookings. Date range options: dateFrom/dateTo for explicit range, preferredDate for a single day, or omit both for next 7 days. Optionally filter by propertyId to check availability for a specific property. Read-only, no side effects.",
+        "description": "Use to check available 1-hour time slots (9am-5pm in the account timezone, UTC if none is set) for scheduling showings. Dates are calendar days in that timezone; slot times carry its offset, so pass them on unchanged. Returns available slots minus existing calendar bookings. Date range options: dateFrom/dateTo for explicit range, preferredDate for a single day, or omit both for next 7 days. Optionally filter by propertyId to check availability for a specific property. Read-only, no side effects.",
         "tags": [
           "Showings"
         ],
@@ -9883,12 +10243,18 @@
                         "existingEventCount": {
                           "type": "number",
                           "description": "Number of existing bookings in the range"
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "description": "IANA timezone of the dates and slots",
+                          "example": "America/Los_Angeles"
                         }
                       },
                       "required": [
                         "dateRange",
                         "availableSlots",
-                        "existingEventCount"
+                        "existingEventCount",
+                        "timezone"
                       ]
                     }
                   },
@@ -10271,6 +10637,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/PropertyId"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -10425,6 +10800,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/PropertyId"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -10709,6 +11093,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/PropertyId"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -10874,6 +11267,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/PropertyId"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -11019,6 +11421,15 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/PropertyId"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -11524,7 +11935,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key for this action. Repeating the request with the same key and body replays the first response for 24 hours instead of acting again.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/properties/bulk/{jobId}": {
@@ -11752,7 +12174,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 200
             },
             "required": false,
             "description": "Items per page. Default: 20. Max is tier-dependent: Free Trial 20, Starter 50, Pro 100, Scale 200.",
@@ -12414,13 +12836,23 @@
                     "type": "boolean",
                     "description": "Enable or disable public prescreening"
                   },
-                  "publicChatEnabled": {
-                    "type": "boolean",
-                    "description": "Deprecated — use prescreeningEnabled"
+                  "publicChatSuggestions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "maxItems": 4,
+                    "description": "Suggested questions for public chat (up to 4)"
                   },
                   "profilePublic": {
                     "type": "boolean",
                     "description": "Make profile page public"
+                  },
+                  "businessName": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "Public business name shown on the profile page; empty string clears it"
                   },
                   "licenseNumber": {
                     "type": "string",
@@ -12488,6 +12920,21 @@
                   "callHumanEnabled": {
                     "type": "boolean",
                     "description": "Show call button on public pages"
+                  },
+                  "showingCalendarId": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Google Calendar ID for showings"
+                  },
+                  "showingBufferMinutes": {
+                    "type": "number",
+                    "description": "Minutes kept free between showings (15, 30 or 60)"
+                  },
+                  "maxShowingsPerDay": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "description": "Most showings per day"
                   },
                   "followupTemplates": {
                     "type": "array",

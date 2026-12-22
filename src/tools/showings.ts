@@ -43,7 +43,7 @@ export function registerShowingTools(server: McpServer, api: ApiClient) {
 
   server.tool(
     "create_showing",
-    "Use to schedule a new property showing. Requires property ID, contact ID, title, and start/end times. Write operation — available on Pro and Scale API plans. Starter is read-only; this resource is not available during the development-only trial.",
+    "Use to schedule a new property showing. Requires property ID, contact ID, title, and start/end times. A 409 means the time is already taken; a 404 means the property or contact is not on this account. Write operation — available on Pro and Scale API plans. Starter is read-only; this resource is not available during the development-only trial.",
     {
       propertyId: z.string().uuid().describe("Property to show"),
       contactId: z.string().uuid().describe("Contact attending the showing"),
@@ -54,9 +54,13 @@ export function registerShowingTools(server: McpServer, api: ApiClient) {
       timeZone: z.string().optional().describe("IANA time zone (e.g. America/New_York)"),
       location: z.string().max(500).optional().describe("Meeting location or address"),
       notes: z.string().max(2000).optional().describe("Internal notes"),
+      idempotencyKey: z.string().optional().describe("Reuse the same key when repeating a request, so it books once"),
     },
-    async (args) => {
-      const res = await api.post("/api/v1/showings", args);
+    async ({ idempotencyKey, ...args }) => {
+      const headers: Record<string, string> = {};
+      if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+
+      const res = await api.post("/api/v1/showings", args, headers);
       if (res.error) {
         return { content: [{ type: "text" as const, text: `Error: ${res.error.message}` }], isError: true };
       }
@@ -69,8 +73,6 @@ export function registerShowingTools(server: McpServer, api: ApiClient) {
     "Use to update a showing's details or status. Only include fields you want to change. To cancel a showing, set status to 'cancelled'. Write operation — available on Pro and Scale API plans. Starter is read-only; this resource is not available during the development-only trial.",
     {
       showingId: z.string().uuid().describe("The showing ID to update"),
-      propertyId: z.string().uuid().optional().describe("Property to show"),
-      contactId: z.string().uuid().optional().describe("Contact attending the showing"),
       title: z.string().max(200).optional().describe("Showing title"),
       startTime: z.string().datetime().optional().describe("Start time (ISO 8601)"),
       endTime: z.string().datetime().optional().describe("End time (ISO 8601)"),
@@ -91,7 +93,7 @@ export function registerShowingTools(server: McpServer, api: ApiClient) {
 
   server.tool(
     "check_showing_availability",
-    "Use to check available time slots for scheduling a property showing. Returns open slots for the given property and date range.",
+    "Use to check available time slots for scheduling a property showing. Returns open slots for the given property and date range, in the account's time zone (see timezone in the response).",
     {
       propertyId: z.string().uuid().describe("Property ID to check availability for"),
       preferredDate: z.string().optional().describe("Preferred date (ISO 8601 date, e.g. 2025-03-15)"),

@@ -55,7 +55,7 @@ export function registerPropertyTools(server: McpServer, api: ApiClient) {
     "Use to list rental properties. Supports filtering by rent range, bedrooms, bathrooms, canonical property type, exact Studio layout, availability date, pet policy, parking, and city. Repeat propertyType values to match any selected type; use bedroomType=studio for listings with exactly bedrooms=0. Returns paginated results, including nullable unitNumber and read-only nullable buildingId (account-scoped building UUID grouping apartment/condo units). During the development-only trial, results are limited to private properties owned by the authenticated account.",
     {
       page: z.number().int().positive().optional().describe("Page number for pagination"),
-      limit: z.number().int().positive().max(100).optional().describe("Results per page (max 100; trial requests are capped at 20)"),
+      limit: z.number().int().positive().max(200).optional().describe("Results per page (up to 200, lowered to your plan's page size; trial requests are capped at 20)"),
       minRent: z.number().positive().optional().describe("Minimum monthly rent"),
       maxRent: z.number().positive().optional().describe("Maximum monthly rent"),
       minBedrooms: z.number().int().nonnegative().optional().describe("Minimum number of bedrooms"),

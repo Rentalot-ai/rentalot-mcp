@@ -8,13 +8,19 @@ const WEBHOOK_EVENTS = [
   "message.sent",
   "showing.booked",
   "showing.cancelled",
+  "contact.created",
   "contact.updated",
+  "contact.deleted",
   "property.updated",
   "workflow.completed",
   "workflow.created",
   "workflow.updated",
   "workflow.deleted",
   "bulk_import.completed",
+  "event.created",
+  "event.cancelled",
+  "event.deleted",
+  "showing.deleted",
 ] as const;
 
 export function registerWebhookTools(server: McpServer, api: ApiClient) {
@@ -36,7 +42,7 @@ export function registerWebhookTools(server: McpServer, api: ApiClient) {
 
   server.tool(
     "create_webhook",
-    "Use to create a webhook subscription. Specify an HTTPS URL and one or more event types to subscribe to. Payloads are signed with HMAC-SHA256. Write operation — available on Pro and Scale API plans. Starter is read-only; this resource is not available during the development-only trial.",
+    "Use to create a webhook subscription. Specify an HTTPS URL and one or more event types to subscribe to. Payloads are signed with HMAC-SHA256. contact.updated is also sent for created and deleted contacts, and showings also send event.*. Up to 5 subscriptions on Pro, 25 on Scale. Write operation — available on Pro and Scale API plans. Starter is read-only; this resource is not available during the development-only trial.",
     {
       url: z.string().url().describe("HTTPS endpoint URL to receive webhook events"),
       events: z

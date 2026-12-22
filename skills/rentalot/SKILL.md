@@ -131,6 +131,8 @@ If no channel specified, uses contact's preferred channel.
 
 Drafts auto-expire after 24 hours. Create → review → send or let expire.
 
+**Never retry a 409 from `send_draft`.** `deliveryState: "unknown"` means the message may already have been delivered; the owner settles it in Approvals. When `delivered` is false, share one of the `deepLinks`.
+
 ### Follow-ups
 
 | Tool | Method | Endpoint |
@@ -182,10 +184,12 @@ Only pending follow-ups can be deleted.
 | `delete_webhook` | DELETE | `/api/v1/webhooks/{id}` |
 | `test_webhook` | POST | `/api/v1/webhooks/{id}/test` |
 
-**Events (12):**
+**Events (18):**
 - `inquiry.created`, `message.received`, `message.sent`
-- `showing.booked`, `showing.cancelled`
-- `contact.updated`, `property.updated`
+- `showing.booked`, `showing.cancelled`, `showing.deleted` (each also sends its `event.*`)
+- `event.created`, `event.cancelled`, `event.deleted`
+- `contact.created`, `contact.updated` (sent for every contact change), `contact.deleted`
+- `property.updated`
 - `workflow.completed`, `workflow.created`, `workflow.updated`, `workflow.deleted`
 - `bulk_import.completed`
 
@@ -323,12 +327,12 @@ All requests require Bearer token: `Authorization: Bearer ra_your_api_key_here`
 API keys are generated in Rentalot dashboard → Settings → API Keys (prefixed `ra_`).
 
 ### Pagination
-All list endpoints accept `page` (1-indexed) and `limit` (max 100).
+All list endpoints accept `page` (1-indexed) and `limit` (up to 200, lowered to your plan's page size).
 
 Response includes: `{ pagination: { page, limit, total, totalPages } }`
 
 ### Idempotency
-POST endpoints support `Idempotency-Key` header (UUID) to prevent duplicate operations. Used by: bulk import, workflow creation, image batch confirm, image URL import.
+POST endpoints support `Idempotency-Key` header (UUID) to prevent duplicate operations. Used by: bulk import, showing creation, workflow creation, image batch confirm, image URL import.
 
 ### Error Format
 ```json

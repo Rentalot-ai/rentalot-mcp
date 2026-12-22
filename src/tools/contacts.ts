@@ -11,7 +11,7 @@ export function registerContactTools(server: McpServer, api: ApiClient) {
     "Use to list contacts (prospects, tenants, etc.). Supports filtering by lifecycle status, role, channel, and free-text search across name/email/phone. Each contact includes `appliedAt` (ISO 8601, nullable) auto-set when status → applicant, and `language` (ISO 639-1, default \"en\"). During the development-only trial, results are limited to contacts owned by the authenticated account.",
     {
       page: z.number().int().positive().optional().describe("Page number for pagination"),
-      limit: z.number().int().positive().max(100).optional().describe("Results per page"),
+      limit: z.number().int().positive().max(200).optional().describe("Results per page"),
       status: z.enum(CONTACT_STATUS_ENUM).optional().describe("Filter by contact lifecycle status"),
       role: z.enum(CONTACT_ROLE_ENUM).optional().describe("Filter by contact role"),
       channel: z.string().max(50).optional().describe("Filter by communication channel"),
@@ -70,7 +70,7 @@ export function registerContactTools(server: McpServer, api: ApiClient) {
     "create_contact",
     {
       description: "Use to create a new private contact (prospect, tenant, etc.). At least one of email or phone is required. During the development-only trial, this is limited to contacts owned by the authenticated account. Write operation — available on Pro and Scale API plans and, when the development-only trial is enabled, for private account-owned property/contact CRUD. Starter remains read-only.",
-      inputSchema: z.object({
+      inputSchema: {
         name: z.string().min(1).max(200).describe("Contact's full name"),
         email: z.string().email().max(200).optional().describe("Contact's email address"),
         phone: z.string().max(30).optional().describe("Contact's phone number"),
@@ -80,12 +80,13 @@ export function registerContactTools(server: McpServer, api: ApiClient) {
         source: z.string().max(100).optional().describe("Lead source (e.g. zillow, website, referral)"),
         referralSource: z.string().max(200).optional().describe("Who referred this contact"),
         language: z.string().max(10).optional().describe("Contact's preferred language (ISO 639-1 code, default: \"en\")"),
-      }).refine((data) => data.email || data.phone, {
-        message: "Email or phone is required",
-        path: ["email"],
-      }),
+      },
     },
     async (args) => {
+      // Checked here, not with .refine(): clients are shown no parameters for a refined schema.
+      if (!args.email && !args.phone) {
+        return { content: [{ type: "text" as const, text: "Error: Email or phone is required" }], isError: true };
+      }
       const res = await api.post("/api/v1/contacts", args);
       if (res.error) {
         return { content: [{ type: "text" as const, text: `Error: ${res.error.message}` }], isError: true };

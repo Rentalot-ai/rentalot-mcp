@@ -88,7 +88,10 @@ const TOOL_ENDPOINT_MAP: Record<string, [string, string]> = {
 };
 
 // Params that exist in MCP but aren't in OpenAPI (header-based, MCP-only, etc.)
-const IGNORED_MCP_PARAMS = new Set(["idempotencyKey"]);
+const IGNORED_MCP_PARAMS = new Set([
+  "idempotencyKey",
+  "publicChatEnabled", // renamed to prescreeningEnabled by update_settings before sending
+]);
 
 interface OpenApiSpec {
   components: { schemas: Record<string, JsonSchema> };
@@ -116,6 +119,16 @@ let spec: OpenApiSpec;
 let client: Client;
 let toolSchemas: Map<string, Record<string, JsonSchema>>;
 
+/** Follow `$ref`s: most request bodies and shared parameters are references. */
+function deref<T>(node: T): T {
+  let current: unknown = node;
+  while (current && typeof current === "object" && "$ref" in current) {
+    current = String(current.$ref).replace(/^#\//, "").split("/")
+      .reduce<unknown>((value, key) => (value as Record<string, unknown>)[key], spec);
+  }
+  return current as T;
+}
+
 function openApiTypeToJsonSchemaType(t: string | undefined): string | undefined {
   if (!t) return undefined;
   if (t === "integer") return "number"; // MCP tools use z.number() for integers too
@@ -128,26 +141,27 @@ function extractApiParams(
 ): { params: Record<string, { type?: string; required: boolean; enum?: unknown[] }>; } {
   const params: Record<string, { type?: string; required: boolean; enum?: unknown[] }> = {};
 
-  // Path + query params
-  for (const p of pathDef.parameters ?? []) {
-    if (p.in === "path" || p.in === "query") {
+  // Path ids are left out: tools name them propertyId, contactId and so on.
+  for (const p of (pathDef.parameters ?? []).map(deref)) {
+    if (p.in === "query") {
       params[p.name] = {
-        type: openApiTypeToJsonSchemaType(p.schema?.type),
+        type: openApiTypeToJsonSchemaType(deref(p.schema)?.type),
         required: p.required ?? false,
-        enum: p.schema?.enum,
+        enum: deref(p.schema)?.enum ?? deref(deref(p.schema)?.items)?.enum,
       };
     }
   }
 
   // Request body properties
-  const bodySchema = pathDef.requestBody?.content?.["application/json"]?.schema;
+  const bodySchema = deref(pathDef.requestBody?.content?.["application/json"]?.schema);
   if (bodySchema?.properties) {
     const required = new Set(bodySchema.required ?? []);
-    for (const [name, schema] of Object.entries(bodySchema.properties)) {
+    for (const [name, ref] of Object.entries(bodySchema.properties)) {
+      const schema = deref(ref);
       params[name] = {
         type: openApiTypeToJsonSchemaType(schema.type),
         required: required.has(name),
-        enum: schema.enum,
+        enum: schema.enum ?? deref(schema.items)?.enum,
       };
     }
   }
@@ -244,7 +258,8 @@ describe("Schema drift detection", () => {
           const apiType = apiInfo.type;
 
           // Allow MCP to be more permissive (e.g. string for integer)
-          if (mcpType && apiType && mcpType !== apiType) {
+          const queryBoolean = mcpType === "boolean" && apiInfo.enum?.join() === "true,false";
+          if (mcpType && apiType && mcpType !== apiType && !queryBoolean) {
             mismatches.push(`${name}: MCP=${mcpType} vs API=${apiType}`);
           }
         }
@@ -266,15 +281,20 @@ describe("Schema drift detection", () => {
         for (const [name, apiInfo] of Object.entries(apiParams)) {
           if (!apiInfo.enum) continue;
           const mcpProp = mcpProps[name];
-          if (!mcpProp?.enum) continue;
+          const mcpEnum = mcpProp?.enum ?? mcpProp?.items?.enum;
+          if (!mcpEnum) continue;
 
           const apiValues = new Set(apiInfo.enum.map(String));
-          const mcpValues = new Set(mcpProp.enum.map(String));
+          const mcpValues = new Set(mcpEnum.map(String));
 
           // Check for API values missing from MCP (more concerning)
           const missingInMcp = [...apiValues].filter((v) => !mcpValues.has(v));
           if (missingInMcp.length) {
             drifts.push(`${name}: API has values missing from MCP: ${missingInMcp.join(", ")}`);
+          }
+          const unknownToApi = [...mcpValues].filter((v) => !apiValues.has(v));
+          if (unknownToApi.length) {
+            drifts.push(`${name}: MCP offers values the API rejects: ${unknownToApi.join(", ")}`);
           }
         }
 
@@ -286,7 +306,7 @@ describe("Schema drift detection", () => {
     });
   }
 
-  it("reports MCP params not in API (informational)", () => {
+  it("offers no parameter the API does not accept", () => {
     const extras: Array<{ tool: string; param: string }> = [];
 
     for (const [toolName, [method, path]] of Object.entries(TOOL_ENDPOINT_MAP)) {
@@ -297,18 +317,14 @@ describe("Schema drift detection", () => {
       const mcpProps = toolSchemas.get(toolName) ?? {};
 
       for (const name of Object.keys(mcpProps)) {
-        if (!apiParams[name] && !IGNORED_MCP_PARAMS.has(name)) {
+        const isPathId = path.includes("{") && !apiParams[name] && /Id$/.test(name);
+        if (!apiParams[name] && !isPathId && !IGNORED_MCP_PARAMS.has(name)) {
           extras.push({ tool: toolName, param: name });
         }
       }
     }
 
-    // This is informational — we log extras but don't fail
-    if (extras.length) {
-      console.log(
-        "\nMCP params not found in OpenAPI spec (may be intentional):\n" +
-        extras.map((e) => `  ${e.tool}.${e.param}`).join("\n"),
-      );
-    }
+    // The API ignores or rejects fields it does not know, so offering one misleads the caller.
+    expect(extras.map((e) => `${e.tool}.${e.param}`)).toEqual([]);
   });
 });
